@@ -26,7 +26,8 @@ jobs:
   install-default:
     name: Install default (${{ matrix.arch }})
     if: >-
-      github.event.workflow_run.conclusion == 'success'
+      github.repository == 'NVIDIA/OpenShell'
+      && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.name == 'Release Tag'
     strategy:
       fail-fast: false
@@ -69,7 +70,10 @@ jobs:
 
   canary:
     name: Canary ${{ matrix.mode }} (${{ matrix.arch }})
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      github.repository == 'NVIDIA/OpenShell'
+      && (github.event_name == 'workflow_dispatch'
+      || github.event.workflow_run.conclusion == 'success')
     strategy:
       fail-fast: false
       matrix:
@@ -104,7 +108,7 @@ jobs:
       # to advertise a reachable address instead.
       OPENSHELL_GATEWAY_HOST: host.docker.internal
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Determine release tag
         id: release
